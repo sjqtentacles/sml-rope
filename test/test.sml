@@ -134,6 +134,25 @@ struct
       val () = Harness.checkRaises "replace negative raises"
                  (fn () => replace (fromString "foo") (~1, 1) "x")
 
+      (* a range whose end does not fit in an int is out of range too *)
+      val () =
+        let
+          val r = fromString "abc"
+          val huge = case Int.maxInt of SOME m => m | NONE => 1073741823
+          fun raisesSubscript name f =
+            Harness.check name
+              ((ignore (f ()); false) handle Subscript => true | _ => false)
+        in
+          raisesSubscript "sub' huge length raises Subscript" (fn () => sub' r (1, huge));
+          raisesSubscript "delete huge length raises Subscript" (fn () => delete r (1, huge));
+          raisesSubscript "replace huge length raises Subscript" (fn () => replace r (1, huge) "x");
+          raisesSubscript "sub' huge start raises Subscript" (fn () => sub' r (huge, huge));
+          raisesSubscript "sub' start past the end raises Subscript" (fn () => sub' r (4, 0));
+          raisesSubscript "sub' one past the end raises Subscript" (fn () => sub' r (1, 3));
+          Harness.checkString "sub' empty range at the end" ("", sub' r (3, 0));
+          Harness.checkString "delete up to the end" ("a", toString (delete r (1, 2)))
+        end
+
       (* ---------------------------------------------------------------- *)
       val () = Harness.section "iteration: app/foldl/foldr/map"
       val () = Harness.checkInt "foldl counts chars"

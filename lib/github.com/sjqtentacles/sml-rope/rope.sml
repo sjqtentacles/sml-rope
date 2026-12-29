@@ -123,7 +123,7 @@ struct
   fun sub' r (start, len) =
     let
       val n = size r
-      val () = if start < 0 orelse len < 0 orelse start + len > n
+      val () = if start < 0 orelse len < 0 orelse start > n orelse len > n - start
                then raise Subscript else ()
       val (_, rest) = split r start
       val (mid, _) = split rest len
@@ -151,7 +151,7 @@ struct
   fun delete r (start, len) =
     let
       val n = size r
-      val () = if start < 0 orelse len < 0 orelse start + len > n
+      val () = if start < 0 orelse len < 0 orelse start > n orelse len > n - start
                then raise Subscript else ()
       val (l, rest) = split r start
       val (_, rr) = split rest len
@@ -162,7 +162,7 @@ struct
   fun replace r (start, len) s =
     let
       val n = size r
-      val () = if start < 0 orelse len < 0 orelse start + len > n
+      val () = if start < 0 orelse len < 0 orelse start > n orelse len > n - start
                then raise Subscript else ()
       val (l, rest) = split r start
       val (_, rr) = split rest len
